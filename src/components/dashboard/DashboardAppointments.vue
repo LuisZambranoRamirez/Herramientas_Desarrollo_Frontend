@@ -93,23 +93,26 @@ function verTodas() {
 }
 
 .view-all {
-  background: transparent;
-  border: none;
+  background: var(--bg-page);
+  border: 1px solid var(--border-light);
   color: var(--primary-purple);
   cursor: pointer;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
-  border-radius: 8px;
-  transition: all 0.2s ease;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .view-all:hover {
-  background-color: var(--primary-purple-light);
-  color: var(--primary-purple-hover);
+  background-color: var(--primary-purple);
+  border-color: var(--primary-purple);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(79, 70, 229, 0.25);
 }
 
 .arrow-icon {

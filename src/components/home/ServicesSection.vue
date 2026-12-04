@@ -116,6 +116,7 @@ function navigateToBooking(serviceName: string) {
 }
 
 .service-preview-card {
+  position: relative;
   background: var(--bg-card);
   border: 1px solid var(--border-light);
   border-radius: 24px;
@@ -123,14 +124,34 @@ function navigateToBooking(serviceName: string) {
   box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   cursor: pointer;
-  transition: all 0.25s ease;
+  transition:
+    transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.service-preview-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #4f46e5, #00c49f);
+  opacity: 0;
+  transition: opacity 0.3s ease;
 }
 
 .service-preview-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 16px 32px -4px rgba(15, 23, 42, 0.08);
-  border-color: #cbd5e1;
+  transform: translateY(-8px);
+  box-shadow: 0 18px 36px -10px rgba(79, 70, 229, 0.18);
+  border-color: rgba(79, 70, 229, 0.35);
+}
+
+.service-preview-card:hover::before {
+  opacity: 1;
 }
 
 .service-preview-icon {
