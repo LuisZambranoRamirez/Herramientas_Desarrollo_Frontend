@@ -32,7 +32,6 @@ const isSystemAdmin = computed(() => {
 const defaultDashboardRoute = computed(() => {
   return getDefaultRouteByRole(currentRole.value)
 })
-const userDashboardRoute = defaultDashboardRoute
 
 const dashboardButtonLabel = computed(() => {
   const role = currentRole.value
