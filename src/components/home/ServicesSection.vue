@@ -4,7 +4,10 @@ import { useRouter } from 'vue-router'
 const router = useRouter()
 
 function navigateToBooking(serviceName: string) {
-  router.push('/reservar')
+  router.push({
+    path: '/reservar',
+    query: { servicio: serviceName },
+  })
 }
 </script>
 
@@ -19,7 +22,7 @@ function navigateToBooking(serviceName: string) {
 
     <div class="services-cards-grid">
       <!-- Servicio 1: Limpieza Dental -->
-      <div class="service-preview-card" @click="navigateToBooking('limpieza')">
+      <div class="service-preview-card" @click="navigateToBooking('limpieza-dental')">
         <div class="service-preview-icon purple-gradient">
           <svg class="preview-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
             <path
@@ -57,7 +60,7 @@ function navigateToBooking(serviceName: string) {
       </div>
 
       <!-- Servicio 3: Implantes -->
-      <div class="service-preview-card" @click="navigateToBooking('implantes')">
+      <div class="service-preview-card" @click="navigateToBooking('implantes-dentales')">
         <div class="service-preview-icon indigo-gradient">
           <svg class="preview-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
             <path

@@ -2,7 +2,9 @@
   <DashboardLayout>
     <div class="welcome-section">
       <h2>Bienvenido, {{ usuarioNombre }}</h2>
-      <p class="date">Hoy es {{ today }}, tienes <strong>12 citas</strong> agendadas para hoy.</p>
+      <p class="date">
+        Hoy es {{ today }}, tienes <strong>{{ citasHoyCount }} citas</strong> agendadas para hoy.
+      </p>
     </div>
 
     <DashboardStats :stats="statsData" />
@@ -58,9 +60,14 @@ interface InsumoStock {
 
 const authStore = useAuthStore()
 const usuarioNombre = computed(() => {
+  if (authStore.currentUser?.nombre_completo) {
+    return authStore.currentUser.nombre_completo.split(' ')[0]
+  }
   const username = authStore.currentUser?.username ?? 'Usuario'
   return username.split('@')[0]
 })
+
+const citasHoyCount = computed(() => statsData.value[0]?.value ?? citasData.value.length)
 
 const today = computed(() => {
   const date = new Date()
