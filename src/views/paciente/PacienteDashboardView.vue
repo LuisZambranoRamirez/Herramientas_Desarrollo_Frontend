@@ -706,24 +706,45 @@ onMounted(cargarDatos)
 }
 
 .btn-book-primary {
+  position: relative;
+  overflow: hidden;
   background: var(--accent-teal-gradient);
   color: #ffffff;
   border: none;
-  border-radius: 10px;
-  padding: 12px 24px;
+  border-radius: 9999px;
+  padding: 12px 26px;
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  box-shadow: 0 4px 14px rgba(0, 196, 159, 0.35);
-  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 6px 18px rgba(0, 196, 159, 0.35);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease;
+}
+
+.btn-book-primary::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+  transition: left 0.55s ease;
 }
 
 .btn-book-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0, 196, 159, 0.45);
+  box-shadow: 0 10px 24px rgba(0, 196, 159, 0.45);
+}
+
+.btn-book-primary:hover::before {
+  left: 130%;
+}
+
+.btn-book-primary:active {
+  transform: translateY(0);
 }
 
 .btn-icon {
@@ -842,14 +863,39 @@ onMounted(cargarDatos)
 }
 
 .portal-metric-card {
+  position: relative;
+  overflow: hidden;
   background: var(--bg-card);
   border: 1px solid var(--border-light);
-  border-radius: 12px;
+  border-radius: 16px;
   padding: 18px 20px;
   display: flex;
   align-items: center;
   gap: 16px;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.portal-metric-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #00c49f, #4f46e5);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.portal-metric-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(0, 196, 159, 0.35);
+  box-shadow: var(--shadow-lg);
+}
+
+.portal-metric-card:hover::before {
+  opacity: 1;
 }
 
 .metric-icon {
@@ -860,6 +906,11 @@ onMounted(cargarDatos)
   align-items: center;
   justify-content: center;
   font-size: 22px;
+  transition: transform 0.25s ease;
+}
+
+.portal-metric-card:hover .metric-icon {
+  transform: scale(1.06);
 }
 .metric-icon.blue { background: #e0f2fe; }
 .metric-icon.green { background: #dcfce7; }

@@ -871,14 +871,39 @@ onMounted(cargarDatos)
 }
 
 .metric-card {
+  position: relative;
+  overflow: hidden;
   background: var(--bg-card);
   border: 1px solid var(--border-light);
-  border-radius: 12px;
+  border-radius: 16px;
   padding: 18px 20px;
   display: flex;
   align-items: center;
   gap: 16px;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.metric-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #4f46e5, #00c49f);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.metric-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(79, 70, 229, 0.35);
+  box-shadow: var(--shadow-lg);
+}
+
+.metric-card:hover::before {
+  opacity: 1;
 }
 
 .metric-icon {
@@ -889,6 +914,11 @@ onMounted(cargarDatos)
   align-items: center;
   justify-content: center;
   font-size: 22px;
+  transition: transform 0.25s ease;
+}
+
+.metric-card:hover .metric-icon {
+  transform: scale(1.06);
 }
 .metric-icon.blue { background: #e0f2fe; }
 .metric-icon.amber { background: #fef3c7; }

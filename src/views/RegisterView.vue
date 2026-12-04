@@ -626,6 +626,8 @@ async function registrarse() {
 }
 
 .submit-button {
+  position: relative;
+  overflow: hidden;
   margin-top: 1.75rem;
   width: 100%;
   padding: 0.875rem 1.5rem;
@@ -641,13 +643,31 @@ async function registrarse() {
   justify-content: center;
   gap: 0.5rem;
   box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.4);
-  transition: all 0.2s ease;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease, opacity 0.2s ease;
+}
+
+.submit-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transition: left 0.55s ease;
 }
 
 .submit-button:hover:not(:disabled) {
-  opacity: 0.95;
-  transform: translateY(-1px);
-  box-shadow: 0 12px 24px -5px rgba(79, 70, 229, 0.5);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -5px rgba(79, 70, 229, 0.52);
+}
+
+.submit-button:hover:not(:disabled)::before {
+  left: 130%;
+}
+
+.submit-button:active:not(:disabled) {
+  transform: translateY(0);
 }
 
 .submit-button:disabled {
