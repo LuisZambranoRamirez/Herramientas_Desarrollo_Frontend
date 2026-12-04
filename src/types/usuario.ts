@@ -2,6 +2,7 @@ import type { UserRole } from './enums'
 
 export interface Usuario {
   username: string
+  dni?: string
   nombre_completo?: string
   correo?: string
   telefono?: string
@@ -13,8 +14,8 @@ export interface Usuario {
   role?: string
   fecha_registro: string
   ultimo_acceso?: string
-  odontologo?: any
-  paciente?: any
+  odontologo?: Record<string, unknown> | null
+  paciente?: Record<string, unknown> | null
 }
 
 export interface CambiarRolDto {
@@ -60,6 +61,7 @@ export interface LoginDto {
 
 export interface LoginResponse {
   accessToken: string
+  access_token?: string
   user: Usuario
 }
 

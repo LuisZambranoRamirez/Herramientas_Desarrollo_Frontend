@@ -100,10 +100,10 @@ export const usuariosService = {
     }
 
     const guardados = obtenerDeStorage() || (await this.getAll())
-    let authUser: any = null
+    let authUser: { username?: string } | null = null
     try {
       const raw = localStorage.getItem('user')
-      if (raw) authUser = JSON.parse(raw)
+      if (raw) authUser = JSON.parse(raw) as { username?: string }
     } catch {
       // ignore
     }
@@ -135,10 +135,10 @@ export const usuariosService = {
     }
 
     const lista = await this.getAll()
-    let authUser: any = null
+    let authUser: { username?: string } | null = null
     try {
       const raw = localStorage.getItem('user')
-      if (raw) authUser = JSON.parse(raw)
+      if (raw) authUser = JSON.parse(raw) as { username?: string }
     } catch {
       // ignore
     }
@@ -152,8 +152,8 @@ export const usuariosService = {
     if (payload.nombre_completo !== undefined) user.nombre_completo = payload.nombre_completo
     if (payload.correo !== undefined) user.correo = payload.correo
     if (payload.telefono !== undefined) user.telefono = payload.telefono
-    if (payload.especialidad !== undefined) (user as any).especialidad = payload.especialidad
-    if (payload.descripcion !== undefined) (user as any).descripcion = payload.descripcion
+    if (payload.especialidad !== undefined) user.especialidad = payload.especialidad
+    if (payload.descripcion !== undefined) user.descripcion = payload.descripcion
 
     guardarEnStorage(lista)
     return { ...user }
@@ -215,8 +215,16 @@ export const usuariosService = {
     especialidad?: string,
     colegiatura?: string
   ): Promise<Usuario> {
-    const payload: { user_role: string; especialidad?: string; colegiatura?: string } = {
-      user_role: rol.trim().toUpperCase(),
+    const upperRole = rol.trim().toUpperCase()
+    const normalizedRole: Usuario['user_role'] =
+      upperRole === 'SYSTEM_ADMIN' || upperRole === 'ADMIN'
+        ? 'SYSTEM_ADMIN'
+        : upperRole === 'ODONTOLOGO' || upperRole === 'DOCTOR'
+          ? 'ODONTOLOGO'
+          : 'PACIENTE'
+
+    const payload: { user_role: Usuario['user_role']; especialidad?: string; colegiatura?: string } = {
+      user_role: normalizedRole,
     }
     if (especialidad?.trim()) {
       payload.especialidad = especialidad.trim()
@@ -236,10 +244,10 @@ export const usuariosService = {
     }
 
     const user = lista[index]!
-    user.user_role = payload.user_role as any
+    user.user_role = payload.user_role
     user.role = payload.user_role
-    if (payload.especialidad) (user as any).especialidad = payload.especialidad
-    if (payload.colegiatura) (user as any).colegiatura = payload.colegiatura
+    if (payload.especialidad) user.especialidad = payload.especialidad
+    if (payload.colegiatura) user.colegiatura = payload.colegiatura
     guardarEnStorage(lista)
     return { ...user }
   },
@@ -299,7 +307,7 @@ export const usuariosService = {
     // Modo mock / storage local: consultar la misma fuente que "Gestión de Usuarios"
     const todos = await this.getAll()
     const activos = todos.filter((u) => {
-      const role = String((u as any).user_role || (u as any).role || '').toUpperCase().trim()
+      const role = String(u.user_role || u.role || '').toUpperCase().trim()
       return role === 'ODONTOLOGO' && u.activo === true
     })
 
@@ -307,11 +315,11 @@ export const usuariosService = {
       const parts = (u.nombre_completo || u.username).split(' ')
       const nombres = parts[0] || u.username
       const apellidos = parts.slice(1).join(' ') || ''
-      const especialidad = (u as any).especialidad || 'Ortodoncia'
-      const colegiatura = (u as any).colegiatura || 'COP-12345'
+      const especialidad = u.especialidad || 'Ortodoncia'
+      const colegiatura = u.colegiatura || 'COP-12345'
       return {
-        id: (u as any).dni || u.username,
-        dni: (u as any).dni || u.username,
+        id: u.dni || u.username,
+        dni: u.dni || u.username,
         username: u.username,
         nombre: u.nombre_completo || `Dr(a). ${nombres} ${apellidos}`.trim(),
         nombres,

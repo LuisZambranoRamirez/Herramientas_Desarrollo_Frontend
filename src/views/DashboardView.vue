@@ -19,6 +19,12 @@
       </button>
     </div>
 
+    <!-- Estado de carga / error -->
+    <div v-if="loadError" class="dashboard-alert">
+      <span>⚠️ {{ loadError }}</span>
+      <button type="button" class="retry-btn" @click="cargarDashboard">Reintentar</button>
+    </div>
+
     <DashboardStats :stats="statsData" />
 
     <div class="dashboard-grid">
@@ -32,9 +38,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth.store'
+import { citasService } from '@/services/citas.service'
+import { pacientesService } from '@/services/pacientes.service'
+import { tratamientosService } from '@/services/tratamientos.service'
+import { insumosService } from '@/services/insumos.service'
+import type { Cita as CitaApi, EstadoCita, Insumo, Paciente, TratamientoPaciente } from '@/types'
 import DashboardLayout from '@/components/dashboard/DashboardLayout.vue'
 import DashboardStats from '@/components/dashboard/DashboardStats.vue'
 import DashboardAppointments from '@/components/dashboard/DashboardAppointments.vue'
@@ -70,9 +81,10 @@ interface InsumoStock {
   porcentaje: number
 }
 
-
 const router = useRouter()
 const authStore = useAuthStore()
+const loadError = ref('')
+
 const usuarioNombre = computed(() => {
   if (authStore.currentUser?.nombre_completo) {
     return authStore.currentUser.nombre_completo.split(' ')[0]
@@ -81,47 +93,177 @@ const usuarioNombre = computed(() => {
   return username.split('@')[0]
 })
 
-const citasHoyCount = computed(() => statsData.value[0]?.value ?? citasData.value.length)
-
 const today = computed(() => {
   const date = new Date()
   const options: Intl.DateTimeFormatOptions = {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
-    day: 'numeric'
+    day: 'numeric',
   }
   return date.toLocaleDateString('es-ES', options)
 })
 
+function getLocalTodayIso(): string {
+  const now = new Date()
+  const y = now.getFullYear()
+  const m = String(now.getMonth() + 1).padStart(2, '0')
+  const d = String(now.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
 
-const statsData = ref<StatItem[]>([
-  { label: 'Citas Hoy', value: 12, icon: '📅', color: '#3498db' },
-  { label: 'Pacientes Activos', value: 348, icon: '👤', color: '#2ecc71' },
-  { label: 'Tratamientos en Curso', value: 27, icon: '🏥', color: '#f39c12' },
-  { label: 'Stock Bajo', value: '3 Insumos', icon: '⚠️', color: '#e74c3c' }
+function mapEstadoCita(estado: EstadoCita): Cita['estado'] {
+  switch (estado) {
+    case 'CONFIRMADA':
+      return 'Confirmada'
+    case 'EN_PROCESO':
+      return 'En curso'
+    case 'ATENDIDA':
+      return 'Completada'
+    default:
+      return 'Pendiente'
+  }
+}
+
+function formatHora(hora: string): string {
+  const parts = hora.split(':')
+  const hourNum = Number(parts[0])
+  const min = parts[1] ?? '00'
+  if (Number.isNaN(hourNum)) return hora
+  const period = hourNum >= 12 ? 'PM' : 'AM'
+  const h12 = hourNum % 12 || 12
+  return `${String(h12).padStart(2, '0')}:${min} ${period}`
+}
+
+function formatRelativeTime(isoDate: string): string {
+  const diffMs = Date.now() - new Date(isoDate).getTime()
+  if (Number.isNaN(diffMs) || diffMs < 0) return 'Reciente'
+  const mins = Math.floor(diffMs / 60000)
+  if (mins < 60) return `Hace ${Math.max(1, mins)} min`
+  const hours = Math.floor(mins / 60)
+  if (hours < 24) return `Hace ${hours} h`
+  const days = Math.floor(hours / 24)
+  return `Hace ${days} d`
+}
+
+const citasHoyReal = ref(0)
+const pacientesTotal = ref(0)
+const tratamientosEnCurso = ref(0)
+const stockData = ref<InsumoStock[]>([])
+const citasData = ref<Cita[]>([])
+const actividadData = ref<Actividad[]>([])
+
+const citasHoyCount = computed(() => citasHoyReal.value)
+
+const statsData = computed<StatItem[]>(() => [
+  { label: 'Citas Hoy', value: citasHoyReal.value, icon: '📅', color: '#3498db' },
+  { label: 'Pacientes Activos', value: pacientesTotal.value, icon: '👤', color: '#2ecc71' },
+  { label: 'Tratamientos en Curso', value: tratamientosEnCurso.value, icon: '🏥', color: '#f39c12' },
+  {
+    label: 'Stock Bajo',
+    value: `${stockData.value.length} ${stockData.value.length === 1 ? 'Insumo' : 'Insumos'}`,
+    icon: '⚠️',
+    color: '#e74c3c',
+  },
 ])
 
-const citasData = ref<Cita[]>([
-  { id: 1, paciente: 'Luis utp', hora: '09:00 AM', tratamiento: 'Limpieza Dental', estado: 'Confirmada' },
-  { id: 2, paciente: 'Ana María Silva', hora: '10:00 AM', tratamiento: 'Ortodoncia (Ajuste)', estado: 'En curso' },
-  { id: 3, paciente: 'Roberto Torres', hora: '11:30 AM', tratamiento: 'Implante Dental', estado: 'Confirmada' },
-  { id: 4, paciente: 'Lucía Fernández', hora: '02:00 PM', tratamiento: 'Endodoncia', estado: 'Pendiente' },
-  { id: 5, paciente: 'Miguel Ángel Rivas', hora: '03:00 PM', tratamiento: 'Evaluación Inicial', estado: 'Pendiente' }
-])
+async function cargarDashboard() {
+  loadError.value = ''
+  const [citasRes, pacientesRes, tratamientosRes, stockRes] = await Promise.allSettled([
+    citasService.getAll(),
+    pacientesService.getAll(),
+    tratamientosService.getAll(),
+    insumosService.getStockBajo(),
+  ])
 
-const actividadData = ref<Actividad[]>([
-  { texto: '<strong>Dra. Rodríguez</strong> creó una nueva reserva para Carlos Mendoza.', tiempo: 'Hace 10 mins', color: '#3498db' },
-  { texto: '<strong>Dr. García</strong> completó la historia clínica de Ana Silva.', tiempo: 'Hace 35 mins', color: '#2ecc71' },
-  { texto: 'Sistema detectó Stock Bajo para el insumo <strong>Guantes de Látex M</strong>.', tiempo: 'Hace 1 hora', color: '#e74c3c' },
-  { texto: 'Admisión confirmó el pago de Roberto Torres por <strong>$150</strong>.', tiempo: 'Hace 2 horas', color: '#f39c12' }
-])
+  const allFailed =
+    citasRes.status === 'rejected' &&
+    pacientesRes.status === 'rejected' &&
+    tratamientosRes.status === 'rejected' &&
+    stockRes.status === 'rejected'
 
-const stockData = ref<InsumoStock[]>([
-  { nombre: 'Guantes de Látex M', cantidad: 2, unidad: 'cajas', minimo: 5, porcentaje: 40 },
-  { nombre: 'Resina Dental A2', cantidad: 3, unidad: 'tubos', minimo: 10, porcentaje: 30 },
-  { nombre: 'Mascarillas Quirúrgicas', cantidad: 4, unidad: 'cajas', minimo: 8, porcentaje: 50 }
-])
+  if (allFailed) {
+    loadError.value = 'No se pudieron cargar los datos del panel en este momento.'
+    return
+  }
+
+  const citas: CitaApi[] = citasRes.status === 'fulfilled' ? citasRes.value : []
+  const pacientes: Paciente[] = pacientesRes.status === 'fulfilled' ? pacientesRes.value : []
+  const tratamientos: TratamientoPaciente[] =
+    tratamientosRes.status === 'fulfilled' ? tratamientosRes.value : []
+  const lowStock: Insumo[] = stockRes.status === 'fulfilled' ? stockRes.value : []
+
+  const hoyIso = getLocalTodayIso()
+  citasHoyReal.value = citas.filter(
+    (c) => c.fecha.startsWith(hoyIso) && c.estado !== 'CANCELADA',
+  ).length
+  pacientesTotal.value = pacientes.length
+  tratamientosEnCurso.value = tratamientos.filter(
+    (t) => t.estado === 'INICIADO' || t.estado === 'EN_PROCESO',
+  ).length
+
+  const pacientesMap = new Map<string, string>()
+  for (const p of pacientes) {
+    pacientesMap.set(p.dni, `${p.nombres} ${p.apellidos}`.trim())
+  }
+
+  citasData.value = citas
+    .filter((c) => c.estado !== 'CANCELADA')
+    .sort((a, b) => `${a.fecha} ${a.hora}`.localeCompare(`${b.fecha} ${b.hora}`))
+    .slice(0, 5)
+    .map((c, index) => {
+      const pacienteNombre = c.paciente
+        ? `${c.paciente.nombres} ${c.paciente.apellidos}`.trim()
+        : pacientesMap.get(c.dni_paciente) || c.dni_paciente
+      return {
+        id: index + 1,
+        paciente: pacienteNombre,
+        hora: formatHora(c.hora),
+        tratamiento: c.motivo_consulta || 'Consulta Odontológica',
+        estado: mapEstadoCita(c.estado),
+      }
+    })
+
+  stockData.value = lowStock.map((item) => ({
+    nombre: item.nombre,
+    cantidad: item.stock,
+    unidad: 'uds.',
+    minimo: item.stock_minimo,
+    porcentaje:
+      item.stock_minimo > 0 ? Math.min(100, Math.round((item.stock / item.stock_minimo) * 100)) : 0,
+  }))
+
+  const actividades: Actividad[] = []
+  const recentCitas = [...citas]
+    .sort((a, b) => (b.fecha_registro || '').localeCompare(a.fecha_registro || ''))
+    .slice(0, 3)
+
+  for (const c of recentCitas) {
+    const pacienteNombre = c.paciente
+      ? `${c.paciente.nombres} ${c.paciente.apellidos}`.trim()
+      : pacientesMap.get(c.dni_paciente) || c.dni_paciente
+    actividades.push({
+      texto: `Cita (${mapEstadoCita(c.estado).toLowerCase()}) para <strong>${pacienteNombre}</strong> — ${c.motivo_consulta}.`,
+      tiempo: formatRelativeTime(c.fecha_registro || c.fecha),
+      color: '#3498db',
+    })
+  }
+
+  for (const item of lowStock.slice(0, 2)) {
+    actividades.push({
+      texto: `Stock bajo detectado en <strong>${item.nombre}</strong> (${item.stock} uds.).`,
+      tiempo: 'Alerta activa',
+      color: '#e74c3c',
+    })
+  }
+
+  actividadData.value =
+    actividades.length > 0
+      ? actividades
+      : [{ texto: 'Sin actividad reciente registrada.', tiempo: 'Hoy', color: '#94a3b8' }]
+}
+
+onMounted(cargarDashboard)
 </script>
 
 <style scoped>
@@ -199,6 +341,32 @@ const stockData = ref<InsumoStock[]>([
 
 .welcome-section .date strong {
   color: var(--text-main);
+}
+
+.dashboard-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #dc2626;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.retry-btn {
+  padding: 6px 14px;
+  border-radius: 9999px;
+  border: none;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .dashboard-grid {

@@ -12,29 +12,29 @@
  * - rol: { nombre_rol: 'ODONTOLOGO' } o { nombre: 'ODONTOLOGO' }
  * - Limpieza de espacios y normalización a mayúsculas sin tildes.
  */
-export function extractUserRole(data: any): string | null {
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
+function readRoleFromObject(obj: Record<string, unknown>): unknown {
+  if (obj.user_role) return obj.user_role
+  if (obj.role) return obj.role
+  if (isRecord(obj.rol)) {
+    return obj.rol.nombre_rol || obj.rol.nombre || obj.rol.rol || null
+  }
+  return typeof obj.rol === 'string' ? obj.rol : null
+}
+
+export function extractUserRole(data: unknown): string | null {
   if (!data) return null
 
-  let candidate: any = null
+  let candidate: unknown = null
 
   if (typeof data === 'string') {
     candidate = data
-  } else if (typeof data === 'object') {
-    // Si viene anidado en user / usuario
-    const target = data.user || data.usuario || data
-
-    candidate =
-      target.user_role ||
-      target.role ||
-      target.rol?.nombre_rol ||
-      target.rol?.nombre ||
-      target.rol?.rol ||
-      (typeof target.rol === 'string' ? target.rol : null) ||
-      data.user_role ||
-      data.role ||
-      data.rol?.nombre_rol ||
-      data.rol?.nombre ||
-      (typeof data.rol === 'string' ? data.rol : null)
+  } else if (isRecord(data)) {
+    const nested = isRecord(data.user) ? data.user : isRecord(data.usuario) ? data.usuario : data
+    candidate = readRoleFromObject(nested) ?? readRoleFromObject(data)
   }
 
   if (typeof candidate === 'string') {
@@ -57,7 +57,7 @@ export function extractUserRole(data: any): string | null {
  * @param role Rol del usuario (cadena u objeto de usuario)
  * @returns Ruta relativa de redirección
  */
-export function getDefaultRouteByRole(role?: any): string {
+export function getDefaultRouteByRole(role?: unknown): string {
   const normalized = extractUserRole(role)
 
   if (!normalized) {
@@ -83,7 +83,7 @@ export function getDefaultRouteByRole(role?: any): string {
 /**
  * Retorna la etiqueta legible en español correspondiente a un rol.
  */
-export function getRoleLabel(role?: any): string {
+export function getRoleLabel(role?: unknown): string {
   const normalized = extractUserRole(role)
   if (!normalized) return 'Invitado'
 
