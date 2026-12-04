@@ -8,7 +8,12 @@ import { api } from '@/services/api/client'
 // ============================================================
 // FUNCIONES DE VALIDACIÓN PRIVADAS
 // ============================================================
-const validarDatosPaciente = (data: Record<string, any>) => {
+const validarDatosPaciente = (data: {
+  dni?: string
+  nombres?: string
+  apellidos?: string
+  telefono?: string | null
+}) => {
   const regexDni = /^\d{8}$/
   const regexLetras = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/
   const regexTelefono = /^\d{9}$/
@@ -31,7 +36,7 @@ const validarDatosPaciente = (data: Record<string, any>) => {
     }
   }
 
-  if (data.telefono !== undefined && data.telefono !== '') {
+  if (data.telefono !== undefined && data.telefono !== null && data.telefono !== '') {
     if (!regexTelefono.test(data.telefono)) {
       throw new Error('Validación fallida: El teléfono debe contener exactamente 9 números.')
     }

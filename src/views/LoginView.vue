@@ -66,8 +66,9 @@ async function iniciarSesion() {
     } else {
       mensajeError.value = 'Credenciales incorrectas. Verifica tus datos.'
     }
-  } catch (error: any) {
-    mensajeError.value = error.message || 'Error de conexión con el servidor.'
+  } catch (error: unknown) {
+    mensajeError.value =
+      error instanceof Error ? error.message : 'Error de conexión con el servidor.'
   }
 }
 </script>
@@ -473,6 +474,8 @@ async function iniciarSesion() {
 /* Botón */
 
 .login-button {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   margin-top: 0.4rem;
   padding: 0.95rem 1.2rem;
@@ -488,12 +491,31 @@ async function iniciarSesion() {
   font-weight: 700;
   cursor: pointer;
   box-shadow: 0 10px 25px rgba(79, 70, 229, 0.25);
-  transition: all 0.25s ease;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease;
+}
+
+.login-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transition: left 0.55s ease;
 }
 
 .login-button:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 30px rgba(79, 70, 229, 0.4);
+  box-shadow: 0 14px 30px rgba(79, 70, 229, 0.42);
+}
+
+.login-button:hover::before {
+  left: 130%;
+}
+
+.login-button:active {
+  transform: translateY(0);
 }
 
 .button-arrow {

@@ -1,7 +1,13 @@
 import { defineStore } from 'pinia'
-import type { Usuario, LoginDto, RegistroDto } from '@/types'
+import type { Usuario, LoginDto, RegistroDto, UserRole } from '@/types'
 import { authService } from '@/services/auth.service'
 import { extractUserRole } from '@/utils/navigation'
+
+function toUserRole(role: string | null): UserRole {
+  if (role === 'SYSTEM_ADMIN' || role === 'ADMIN' || role === 'ADMINISTRADOR') return 'SYSTEM_ADMIN'
+  if (role === 'ODONTOLOGO' || role === 'DOCTOR') return 'ODONTOLOGO'
+  return 'PACIENTE'
+}
 
 interface AuthState {
   user: Usuario | null
@@ -16,7 +22,7 @@ function getStoredUser(): Usuario | null {
     if (parsed && typeof parsed === 'object') {
       const role = extractUserRole(parsed)
       if (role) {
-        parsed.user_role = role as any
+        parsed.user_role = toUserRole(role)
         parsed.role = role
       }
       return parsed
@@ -45,14 +51,14 @@ export const useAuthStore = defineStore('auth', {
   actions: {
     async login(credentials: LoginDto): Promise<boolean> {
       const response = await authService.login(credentials)
-      const token = response.accessToken || (response as any).access_token
+      const token = response.accessToken || response.access_token
       if (response && token) {
         const normalizedRole = extractUserRole(response) || 'PACIENTE'
         const normalizedUser: Usuario = {
           ...response.user,
-          user_role: normalizedRole as any,
+          user_role: toUserRole(normalizedRole),
+          role: normalizedRole,
         }
-        ;(normalizedUser as any).role = normalizedRole
 
         this.token = token
         this.user = normalizedUser
@@ -66,7 +72,7 @@ export const useAuthStore = defineStore('auth', {
     async register(data: RegistroDto): Promise<{ success: boolean; message?: string }> {
       try {
         const response = await authService.register(data)
-        let token = response.accessToken || (response as any).access_token
+        let token = response.accessToken || response.access_token
         let user = response.user
 
         // Si no vino token en el registro, intentar auto-login para dejar la sesión iniciada
@@ -87,9 +93,9 @@ export const useAuthStore = defineStore('auth', {
           const normalizedRole = extractUserRole(user) || extractUserRole(response) || 'PACIENTE'
           const normalizedUser: Usuario = {
             ...user,
-            user_role: normalizedRole as any,
+            user_role: toUserRole(normalizedRole),
+            role: normalizedRole,
           }
-          ;(normalizedUser as any).role = normalizedRole
 
           this.token = token
           this.user = normalizedUser
@@ -97,9 +103,10 @@ export const useAuthStore = defineStore('auth', {
           localStorage.setItem('user', JSON.stringify(normalizedUser))
         }
         return { success: true, message: response.message || 'Cuenta registrada exitosamente' }
-      } catch (error: any) {
+      } catch (error: unknown) {
         console.error('Error al registrar usuario:', error)
-        return { success: false, message: error.message || 'Error al crear la cuenta' }
+        const message = error instanceof Error ? error.message : 'Error al crear la cuenta'
+        return { success: false, message }
       }
     },
 
@@ -110,8 +117,8 @@ export const useAuthStore = defineStore('auth', {
         ...updated,
       }
       const role = extractUserRole(merged) || this.userRole || 'PACIENTE'
-      merged.user_role = role as any
-      ;(merged as any).role = role
+      merged.user_role = toUserRole(role)
+      merged.role = role
       this.user = merged
       localStorage.setItem('user', JSON.stringify(merged))
     },
