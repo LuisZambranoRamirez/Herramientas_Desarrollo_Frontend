@@ -684,8 +684,8 @@ async function guardarEstadoCita() {
     citaSeleccionada.value.estado = estadoForm.value.estado as EstadoCita
     citaSeleccionada.value.diagnostico = estadoForm.value.diagnostico
     mostrarModalEstado.value = false
-  } catch (error: any) {
-    alert(error.message || 'Error al actualizar estado de la cita')
+  } catch (error: unknown) {
+    alert(error instanceof Error ? error.message : 'Error al actualizar estado de la cita')
   } finally {
     guardandoEstado.value = false
   }
@@ -781,8 +781,9 @@ async function guardarNuevoTratamiento() {
     if (pacienteSeleccionado.value?.dni === tratamientoForm.value.dni_paciente) {
       seleccionarPaciente(pacienteSeleccionado.value)
     }
-  } catch (error: any) {
-    errorTratamientoModal.value.general = error.message || 'Error al registrar el tratamiento.'
+  } catch (error: unknown) {
+    errorTratamientoModal.value.general =
+      error instanceof Error ? error.message : 'Error al registrar el tratamiento.'
   } finally {
     guardandoTratamiento.value = false
   }

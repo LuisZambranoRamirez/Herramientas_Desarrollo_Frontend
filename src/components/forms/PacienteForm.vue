@@ -123,7 +123,7 @@
 import { reactive, ref } from 'vue'
 
 const emit = defineEmits<{
-  (e: 'guardar', paciente: Record<string, any>): void
+  (e: 'guardar', paciente: Record<string, string>): void
 }>()
 
 const form = reactive({

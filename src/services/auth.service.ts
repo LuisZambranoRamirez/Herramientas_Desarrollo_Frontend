@@ -4,11 +4,26 @@ import type {
   RegistroDto,
   RegistroResponse,
   Usuario,
+  UserRole,
 } from '@/types'
 import { api } from '@/services/api/client'
 import { env } from '@/config/env'
 import { authApi } from '@/services/mock-api'
 import { extractUserRole } from '@/utils/navigation'
+
+interface AuthBackendPayload extends Partial<Usuario> {
+  access_token?: string
+  accessToken?: string
+  message?: string
+  user?: Partial<Usuario>
+  usuario?: Partial<Usuario>
+}
+
+function toUserRole(role: string): UserRole {
+  if (role === 'SYSTEM_ADMIN' || role === 'ADMIN' || role === 'ADMINISTRADOR') return 'SYSTEM_ADMIN'
+  if (role === 'ODONTOLOGO' || role === 'DOCTOR') return 'ODONTOLOGO'
+  return 'PACIENTE'
+}
 
 // ============================================================
 // SERVICIO DE AUTENTICACIÓN
@@ -21,9 +36,9 @@ export const authService = {
     }
 
     // Backend FastAPI: POST /auth/login
-    const res = await api.post<any>('/auth/login', data)
+    const res = await api.post<AuthBackendPayload>('/auth/login', data)
 
-    const accessToken = res.access_token || res.accessToken
+    const accessToken = res.access_token || res.accessToken || ''
     const rawUser = res.user || res.usuario || {}
     const userRole = extractUserRole(res) || extractUserRole(rawUser) || 'PACIENTE'
 
@@ -34,7 +49,7 @@ export const authService = {
       correo: rawUser.correo || res.correo,
       telefono: rawUser.telefono || res.telefono,
       activo: rawUser.activo ?? res.activo ?? true,
-      user_role: userRole as any,
+      user_role: toUserRole(userRole),
       fecha_registro: rawUser.fecha_registro || res.fecha_registro || new Date().toISOString(),
       odontologo: rawUser.odontologo || res.odontologo,
       paciente: rawUser.paciente || res.paciente,
@@ -61,7 +76,7 @@ export const authService = {
       }
     }
 
-    const res = await api.post<any>('/auth/register', data)
+    const res = await api.post<AuthBackendPayload>('/auth/register', data)
     const accessToken = res.access_token || res.accessToken
     const rawUser = res.user || res.usuario || {}
     const userRole = extractUserRole(res) || extractUserRole(rawUser) || 'PACIENTE'
@@ -73,7 +88,7 @@ export const authService = {
       correo: rawUser.correo || data.correo,
       telefono: rawUser.telefono || data.telefono,
       activo: rawUser.activo ?? true,
-      user_role: userRole as any,
+      user_role: toUserRole(userRole),
       fecha_registro: rawUser.fecha_registro || new Date().toISOString(),
       odontologo: rawUser.odontologo,
       paciente: rawUser.paciente,

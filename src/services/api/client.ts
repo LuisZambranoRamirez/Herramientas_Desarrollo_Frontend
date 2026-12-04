@@ -29,7 +29,7 @@ async function request<T>(
         headers,
       },
     )
-  } catch (error: any) {
+  } catch (error: unknown) {
     if (error instanceof TypeError) {
       throw new Error(
         'Error de conexión: No se pudo comunicar con el servidor backend (revisa si está activo o bloqueado por CORS).',

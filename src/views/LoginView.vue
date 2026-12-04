@@ -66,8 +66,9 @@ async function iniciarSesion() {
     } else {
       mensajeError.value = 'Credenciales incorrectas. Verifica tus datos.'
     }
-  } catch (error: any) {
-    mensajeError.value = error.message || 'Error de conexión con el servidor.'
+  } catch (error: unknown) {
+    mensajeError.value =
+      error instanceof Error ? error.message : 'Error de conexión con el servidor.'
   }
 }
 </script>

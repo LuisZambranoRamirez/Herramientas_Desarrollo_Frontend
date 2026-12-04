@@ -356,8 +356,8 @@ const hayCambios = computed(() => {
   const origNombre = perfil.value.nombre_completo || ''
   const origCorreo = perfil.value.correo || ''
   const origTel = perfil.value.telefono || ''
-  const origEsp = (perfil.value as any).especialidad || ''
-  const origDesc = (perfil.value as any).descripcion || ''
+  const origEsp = perfil.value.especialidad || ''
+  const origDesc = perfil.value.descripcion || ''
 
   return (
     (form.value.nombre_completo || '').trim() !== origNombre.trim() ||
@@ -381,8 +381,8 @@ const cargarPerfil = async () => {
       nombre_completo: data.nombre_completo || '',
       correo: data.correo || '',
       telefono: data.telefono || '',
-      especialidad: (data as any).especialidad || '',
-      descripcion: (data as any).descripcion || '',
+      especialidad: data.especialidad || '',
+      descripcion: data.descripcion || '',
     }
 
     // Sincronizar store
@@ -403,8 +403,8 @@ const restablecerFormulario = () => {
     nombre_completo: perfil.value.nombre_completo || '',
     correo: perfil.value.correo || '',
     telefono: perfil.value.telefono || '',
-    especialidad: (perfil.value as any).especialidad || '',
-    descripcion: (perfil.value as any).descripcion || '',
+    especialidad: perfil.value.especialidad || '',
+    descripcion: perfil.value.descripcion || '',
   }
   errores.value = {
     nombre_completo: '',

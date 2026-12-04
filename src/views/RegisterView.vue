@@ -122,11 +122,7 @@ async function registrarse() {
     if (resultado.success) {
       mensajeExito.value = '¡Tu cuenta ha sido creada exitosamente! Redirigiendo...'
       setTimeout(() => {
-        const role =
-          authStore.userRole ||
-          (authStore.user as any)?.role ||
-          (authStore.user as any)?.rol ||
-          'PACIENTE'
+        const role = authStore.userRole || 'PACIENTE'
         const targetRoute = getDefaultRouteByRole(role)
 
         if (authStore.isAuthenticated) {
@@ -138,8 +134,9 @@ async function registrarse() {
     } else {
       mensajeError.value = resultado.message || 'No se pudo completar el registro.'
     }
-  } catch (err: any) {
-    mensajeError.value = err.message || 'Ocurrió un error inesperado al registrarte.'
+  } catch (err: unknown) {
+    mensajeError.value =
+      err instanceof Error ? err.message : 'Ocurrió un error inesperado al registrarte.'
   } finally {
     cargando.value = false
   }

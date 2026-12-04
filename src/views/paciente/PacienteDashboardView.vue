@@ -607,9 +607,11 @@ async function guardarNuevaCita() {
     // Recargar citas
     misCitas.value = await citasService.getMisCitas()
     tabActiva.value = 'citas'
-  } catch (error: any) {
+  } catch (error: unknown) {
     errorCitaModal.value.general =
-      error.message || 'Error al agendar la cita. Verifica que el horario esté disponible.'
+      error instanceof Error
+        ? error.message
+        : 'Error al agendar la cita. Verifica que el horario esté disponible.'
   } finally {
     guardandoCita.value = false
   }
@@ -626,8 +628,8 @@ async function confirmarCancelacion(cita: Cita) {
     await citasService.cancelar(cita.cita_id)
     cita.estado = 'CANCELADA'
     alert('Tu cita ha sido cancelada correctamente.')
-  } catch (error: any) {
-    alert(error.message || 'Error al cancelar la cita.')
+  } catch (error: unknown) {
+    alert(error instanceof Error ? error.message : 'Error al cancelar la cita.')
   }
 }
 
