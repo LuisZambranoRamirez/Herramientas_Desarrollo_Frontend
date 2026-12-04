@@ -182,14 +182,20 @@ router.beforeEach((to) => {
   if (to.meta.requiresAuth && to.meta.roles && Array.isArray(to.meta.roles)) {
     const allowedRoles = to.meta.roles.map((r) => r.toUpperCase())
     const currentRole = resolvedRole ? resolvedRole.toUpperCase() : null
+    const normalizedRole =
+      currentRole === 'ADMIN' || currentRole === 'ADMINISTRADOR'
+        ? 'SYSTEM_ADMIN'
+        : currentRole === 'DOCTOR'
+          ? 'ODONTOLOGO'
+          : currentRole === 'CLIENTE'
+            ? 'PACIENTE'
+            : currentRole
 
     const hasRole =
-      currentRole &&
-      (allowedRoles.includes(currentRole) ||
-        ((currentRole === 'ADMIN' || currentRole === 'SYSTEM_ADMIN') &&
-          (allowedRoles.includes('SYSTEM_ADMIN') || allowedRoles.includes('ADMIN'))) ||
-        ((currentRole === 'PACIENTE' || currentRole === 'CLIENTE') &&
-          (allowedRoles.includes('PACIENTE') || allowedRoles.includes('CLIENTE'))))
+      normalizedRole &&
+      (allowedRoles.includes(normalizedRole) ||
+        (normalizedRole === 'SYSTEM_ADMIN' && allowedRoles.includes('ADMIN')) ||
+        (normalizedRole === 'PACIENTE' && allowedRoles.includes('CLIENTE')))
 
     if (!hasRole) {
       // Redirigir al dashboard por defecto del usuario según su rol (nunca a '/' ni bucle)

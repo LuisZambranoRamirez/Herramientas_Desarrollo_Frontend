@@ -65,22 +65,22 @@
 .map-title {
   font-size: 2rem;
   font-weight: 800;
-  color: #eeeeee;
+  color: var(--text-main);
   margin-bottom: 0.5rem;
   font-family: 'Plus Jakarta Sans', Inter, sans-serif;
 }
 
 .map-subtitle {
   font-size: 1rem;
-  color: #d6dbe2;
+  color: var(--text-muted);
   font-weight: 500;
 }
 
 .map-wrapper {
   border-radius: 24px;
   overflow: hidden;
-  box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.1);
-  border: 1px solid #e2e8f0;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border-light);
   margin-bottom: 2rem;
 }
 
@@ -100,11 +100,17 @@
   display: flex;
   align-items: flex-start;
   gap: 1rem;
-  background: #ffffff;
+  background: var(--bg-card);
   padding: 1.5rem;
   border-radius: 16px;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
-  border: 1px solid #e2e8f0;
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--border-light);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.info-item:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
 }
 
 .info-icon {
@@ -116,13 +122,13 @@
   display: block;
   font-size: 0.95rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--text-main);
   margin-bottom: 0.25rem;
 }
 
 .info-item p {
   font-size: 0.9rem;
-  color: #64748b;
+  color: var(--text-muted);
   margin: 0;
   line-height: 1.5;
 }

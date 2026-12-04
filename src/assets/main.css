@@ -434,3 +434,84 @@ html.dark .comprobante-card .badge-method {
 html.dark .comprobante-card .detalle-label {
   color: #94a3b8 !important;
 }
+
+/* ========================================================
+   UI PRO GLOBAL: TABLAS CRUD, BOTONES PRIMARIOS Y ACCIONES
+   ======================================================== */
+.table-card,
+.tabla-card,
+.tabla-container {
+  border-radius: 18px !important;
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.table-card:hover,
+.tabla-card:hover,
+.tabla-container:hover {
+  box-shadow: var(--shadow-lg);
+}
+
+.data-table th,
+.tabla th,
+.tabla-generica th,
+.users-table th {
+  font-size: 0.75rem !important;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.data-table tbody tr,
+.tabla tbody tr,
+.tabla-generica tbody tr,
+.users-table tbody tr {
+  transition: background-color 0.18s ease;
+}
+
+.data-table tbody tr:hover,
+.tabla tbody tr:hover,
+.tabla-generica tbody tr:hover,
+.users-table tbody tr:hover {
+  background-color: rgba(79, 70, 229, 0.04) !important;
+}
+
+html.dark .data-table tbody tr:hover,
+html.dark .tabla tbody tr:hover,
+html.dark .tabla-generica tbody tr:hover,
+html.dark .users-table tbody tr:hover {
+  background-color: rgba(99, 102, 241, 0.08) !important;
+}
+
+/* Botones de acción en filas de tablas CRUD */
+.btn-accion,
+.btn-action {
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease, background-color 0.2s ease !important;
+}
+
+.btn-accion:hover:not(:disabled),
+.btn-action:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+}
+
+/* Botones primarios CRUD con efecto shine estilo Uiverse */
+.btn-primario,
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease, filter 0.2s ease !important;
+}
+
+.btn-primario:hover:not(:disabled),
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.3);
+}
+
+.btn-primario:active:not(:disabled),
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+}

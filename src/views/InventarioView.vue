@@ -236,7 +236,7 @@ const errorProveedores = ref('')
 onMounted(async () => {
   try {
     insumos.value = await insumosService.getAll()
-  } catch (e) {
+  } catch {
     errorInsumos.value = 'No se pudo cargar el inventario.'
   } finally {
     cargandoInsumos.value = false
@@ -244,7 +244,7 @@ onMounted(async () => {
 
   try {
     proveedores.value = await proveedoresService.getAll()
-  } catch (e) {
+  } catch {
     errorProveedores.value = 'No se pudo cargar los proveedores.'
   } finally {
     cargandoProveedores.value = false
@@ -316,7 +316,7 @@ const guardarInsumo = async () => {
     }
 
     mostrarModal.value = false
-  } catch (e) {
+  } catch {
     errorFormulario.value = 'No se pudo guardar el insumo.'
   } finally {
     guardando.value = false
@@ -333,7 +333,7 @@ const eliminarInsumo = async (id: string) => {
   try {
     await insumosService.delete(id)
     insumos.value = insumos.value.filter((insumo) => insumo.insumo_id !== id)
-  } catch (e) {
+  } catch {
     alert('No se pudo eliminar el insumo.')
   }
 }

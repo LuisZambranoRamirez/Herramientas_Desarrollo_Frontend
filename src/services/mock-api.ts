@@ -28,12 +28,9 @@ import type {
   CrearPagoDto,
   EstadoCita,
   EstadoTratamiento,
-  TratamientoOdontologico,
   Especialidad,
-  MetodoPago,
   DiaSemana,
   UserRole,
-  Permiso,
 } from '@/types'
 
 // ============================================================

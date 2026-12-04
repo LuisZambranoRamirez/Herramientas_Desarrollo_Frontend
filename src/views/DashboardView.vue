@@ -1,8 +1,22 @@
 <template>
   <DashboardLayout>
     <div class="welcome-section">
-      <h2>Bienvenido, {{ usuarioNombre }}</h2>
-      <p class="date">Hoy es {{ today }}, tienes <strong>12 citas</strong> agendadas para hoy.</p>
+      <div class="welcome-text">
+        <h2>Bienvenido, {{ usuarioNombre }}</h2>
+        <p class="date">
+          Hoy es {{ today }}, tienes <strong>{{ citasHoyCount }} citas</strong> agendadas para hoy.
+        </p>
+      </div>
+      <button type="button" class="uiverse-dash-btn" @click="router.push('/agenda')">
+        <svg viewBox="0 0 20 20" fill="currentColor" class="btn-icon" aria-hidden="true">
+          <path
+            fill-rule="evenodd"
+            d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+            clip-rule="evenodd"
+          />
+        </svg>
+        <span>Ir a Agenda</span>
+      </button>
     </div>
 
     <DashboardStats :stats="statsData" />
@@ -19,6 +33,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth.store'
 import DashboardLayout from '@/components/dashboard/DashboardLayout.vue'
 import DashboardStats from '@/components/dashboard/DashboardStats.vue'
@@ -56,11 +71,17 @@ interface InsumoStock {
 }
 
 
+const router = useRouter()
 const authStore = useAuthStore()
 const usuarioNombre = computed(() => {
+  if (authStore.currentUser?.nombre_completo) {
+    return authStore.currentUser.nombre_completo.split(' ')[0]
+  }
   const username = authStore.currentUser?.username ?? 'Usuario'
   return username.split('@')[0]
 })
+
+const citasHoyCount = computed(() => statsData.value[0]?.value ?? citasData.value.length)
 
 const today = computed(() => {
   const date = new Date()
@@ -105,7 +126,60 @@ const stockData = ref<InsumoStock[]>([
 
 <style scoped>
 .welcome-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
   margin-bottom: 30px;
+}
+
+.uiverse-dash-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 9999px;
+  border: none;
+  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(79, 70, 229, 0.32);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease;
+}
+
+.uiverse-dash-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+  transition: left 0.5s ease;
+}
+
+.uiverse-dash-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(79, 70, 229, 0.42);
+}
+
+.uiverse-dash-btn:hover::before {
+  left: 130%;
+}
+
+.uiverse-dash-btn:active {
+  transform: translateY(0);
+}
+
+.uiverse-dash-btn .btn-icon {
+  width: 16px;
+  height: 16px;
 }
 
 .welcome-section h2 {

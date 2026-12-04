@@ -44,27 +44,23 @@ export const useAuthStore = defineStore('auth', {
 
   actions: {
     async login(credentials: LoginDto): Promise<boolean> {
-      try {
-        const response = await authService.login(credentials)
-        const token = response.accessToken || (response as any).access_token
-        if (response && token) {
-          const normalizedRole = extractUserRole(response) || 'PACIENTE'
-          const normalizedUser: Usuario = {
-            ...response.user,
-            user_role: normalizedRole as any,
-          }
-          ;(normalizedUser as any).role = normalizedRole
-
-          this.token = token
-          this.user = normalizedUser
-          localStorage.setItem('token', token)
-          localStorage.setItem('user', JSON.stringify(normalizedUser))
-          return true
+      const response = await authService.login(credentials)
+      const token = response.accessToken || (response as any).access_token
+      if (response && token) {
+        const normalizedRole = extractUserRole(response) || 'PACIENTE'
+        const normalizedUser: Usuario = {
+          ...response.user,
+          user_role: normalizedRole as any,
         }
-        return false
-      } catch (error) {
-        throw error
+        ;(normalizedUser as any).role = normalizedRole
+
+        this.token = token
+        this.user = normalizedUser
+        localStorage.setItem('token', token)
+        localStorage.setItem('user', JSON.stringify(normalizedUser))
+        return true
       }
+      return false
     },
 
     async register(data: RegistroDto): Promise<{ success: boolean; message?: string }> {

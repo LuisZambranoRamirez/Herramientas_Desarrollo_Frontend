@@ -100,24 +100,52 @@ function scrollToServices() {
 }
 
 .btn-hero-primary {
+  position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.6rem;
-  padding: 0.95rem 2rem;
-  background: linear-gradient(135deg, #00c49f 0%, #00b4d8 100%);
+  padding: 0.95rem 2.1rem;
+  background: var(--accent-teal-gradient, linear-gradient(135deg, #00c49f 0%, #00b4d8 100%));
   border: none;
   border-radius: 9999px;
   color: #ffffff;
+  font-family: inherit;
   font-size: 1.05rem;
   font-weight: 700;
   cursor: pointer;
+  overflow: hidden;
   box-shadow: 0 8px 24px rgba(0, 196, 159, 0.4);
-  transition: all 0.25s ease;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease;
+}
+
+.btn-hero-primary::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transition: left 0.55s ease;
 }
 
 .btn-hero-primary:hover {
-  filter: brightness(1.06);
-  transform: translateY(-2px);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(0, 180, 216, 0.48);
+}
+
+.btn-hero-primary:hover::before {
+  left: 130%;
+}
+
+.btn-hero-primary:hover .btn-icon {
+  transform: scale(1.1);
+}
+
+.btn-hero-primary:active {
+  transform: translateY(0);
+  box-shadow: 0 4px 14px rgba(0, 196, 159, 0.35);
 }
 
 .btn-hero-secondary {
@@ -144,6 +172,7 @@ function scrollToServices() {
 .btn-icon {
   width: 20px;
   height: 20px;
+  transition: transform 0.25s ease;
 }
 
 .hero-glow {

@@ -8,7 +8,7 @@ export interface ServiceItem {
   iconType: 'cleaning' | 'orthodontics' | 'implants'
 }
 
-const props = defineProps<{
+defineProps<{
   modelValue?: string
 }>()
 

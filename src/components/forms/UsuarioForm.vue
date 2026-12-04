@@ -127,7 +127,7 @@
   </form>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { reactive, computed } from 'vue'
 
 const props = defineProps({
@@ -157,7 +157,15 @@ const form = reactive({
 })
 
 const guardar = () => {
-  const datos = {
+  const datos: {
+    username: string
+    nombre_completo?: string
+    correo?: string
+    telefono?: string
+    activo: boolean
+    user_role: string
+    password?: string
+  } = {
     username: form.username,
     nombre_completo: form.nombre_completo?.trim() || undefined,
     correo: form.correo?.trim() || undefined,
