@@ -110,6 +110,12 @@ const esStaffClinico = computed(
 )
 
 const cargarCatalogosReserva = async () => {
+  // Preseleccionar servicio si viene por query param (?servicio=...)
+  const paramServicio = route.query.servicio as string | undefined
+  if (paramServicio && paramServicio in serviceNamesMap) {
+    selectedServiceId.value = paramServicio
+  }
+
   isLoadingData.value = true
   try {
     odontologosActivos.value = await odontologosService.getActiveDentists()

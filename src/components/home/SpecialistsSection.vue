@@ -40,7 +40,7 @@ async function cargarEspecialistas() {
   try {
     const data = await odontologosService.getActiveDentists()
     specialists.value = data
-  } catch (err) {
+  } catch {
     errorMessage.value = 'No se pudo cargar la lista de especialistas en este momento.'
   } finally {
     isLoading.value = false
@@ -87,6 +87,16 @@ function navigateToBooking(doctor?: OdontologoPublico) {
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- Estado de error -->
+    <div v-else-if="errorMessage" class="empty-specialists-state">
+      <div class="empty-icon-box">⚠️</div>
+      <h3 class="empty-title">No pudimos cargar los especialistas</h3>
+      <p class="empty-desc">{{ errorMessage }}</p>
+      <button type="button" class="btn-doctor-book" @click="cargarEspecialistas">
+        <span>Reintentar</span>
+      </button>
     </div>
 
     <!-- Estado vacío: Cuando no hay odontólogos activos registrados -->
@@ -136,21 +146,7 @@ function navigateToBooking(doctor?: OdontologoPublico) {
                   clip-rule="evenodd"
                 />
               </svg>
-              <span>Reservar</span>
-            </button>
-            <button
-              type="button"
-              class="btn-doctor-profile"
-              @click="navigateToBooking(doctor)"
-            >
-              <svg class="btn-sm-icon" viewBox="0 0 20 20" fill="currentColor">
-                <path
-                  fill-rule="evenodd"
-                  d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
-                  clip-rule="evenodd"
-                />
-              </svg>
-              <span>Ver perfil</span>
+              <span>Reservar cita</span>
             </button>
           </div>
         </div>

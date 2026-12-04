@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth.store'
 import { useTheme } from '@/composables/useTheme'
-import { getRoleLabel, getDefaultRouteByRole, extractUserRole } from '@/utils/navigation'
+import { getRoleLabel, extractUserRole } from '@/utils/navigation'
 
 const emit = defineEmits<{
   (e: 'toggleMobile'): void
@@ -16,10 +16,6 @@ const { isDark, toggleTheme } = useTheme()
 
 const currentRole = computed(() => {
   return extractUserRole(authStore.userRole) || extractUserRole(authStore.user)
-})
-
-const defaultDashboardRoute = computed(() => {
-  return getDefaultRouteByRole(currentRole.value)
 })
 
 const titulosPorRuta: Record<string, string> = {

@@ -46,20 +46,6 @@ const errores = ref<Record<string, string>>({
   confirmPassword: '',
 })
 
-function limpiarErrores() {
-  errores.value = {
-    dni: '',
-    nombres: '',
-    apellidos: '',
-    telefono: '',
-    correo: '',
-    fechaNacimiento: '',
-    password: '',
-    confirmPassword: '',
-  }
-  mensajeError.value = ''
-}
-
 function validarCampo(campo: string) {
   switch (campo) {
     case 'dni':

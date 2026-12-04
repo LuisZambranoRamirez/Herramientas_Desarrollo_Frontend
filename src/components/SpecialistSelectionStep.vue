@@ -104,7 +104,7 @@ async function fetchSpecialistsIfNeeded() {
   try {
     const list = await odontologosService.getActiveDentists()
     localSpecialists.value = list
-  } catch (err) {
+  } catch {
     localError.value = 'No se pudo cargar la lista de especialistas activos.'
   } finally {
     localLoading.value = false
